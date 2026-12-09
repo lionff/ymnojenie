@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Тренажёр таблицы умножения</title>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=v7yK6g6oSutB8UdcRK3Ef5hb1VRSROgBzJEDtaU-pTD0xRWKPxklLileJn7e5ViBMM6NZKyyTolw7pB241RmSq7GdAPVzOuLZqcNn7mWpijuZJX0zCOpSXhjhwQCQUn3rKPN06xq8a9VDa2hKhqnvqQgDaEPrHC4Lf-lCFwGE-MHFpCK_4P8Y-y-Z-vmGKlsSZoGU-ZRY3hvueO9dVAlm-4U2zq94P5oV-iC5doN9Kq2FBSXSOlgsEMwIvYVqqIMjTv9S8ck8fOn1xNe8BD8Xkal2IB1jJ-QzWW8-4qSo5BxkHielzZspiikgpKGmqev" charset="UTF-8"></script><style>
+    :root {
+      --bg: #f0f4ff;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px -5px rgba(30, 41, 59, 0.08), 0 8px 10px -6px rgba(30, 41, 59, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Стартовый экран */
+    .panel {
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .digits-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .digit-btn {
+      aspect-ratio: 1;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      border-radius: 16px;
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .digit-btn:hover {
+      border-color: #a5b4fc;
+    }
+
+    .digit-btn.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.3);
+    }
+
+    .quick-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .primary-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .primary-btn:disabled {
+      background: #cbd5e1;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      background: #fff;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    /* Верхняя панель игры */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .round-badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-align: center;
+    }
+
+    /* Таймер */
+    .timer-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-track {
+      flex: 1;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: background-color 0.2s ease;
+    }
+
+    .timer-text {
+      min-width: 48px;
+      text-align: right;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Карточка с примером (3D переворот + перелёт) */
+    .card-stage {
+      position: relative;
+      height: 165px;
+      perspective: 1000px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card-mover {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      will-change: transform, opacity;
+    }
+
+    .card-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .card-inner.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--surface);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      border: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    .card-back.timeout-style {
+      background: #fffbeb;
+      border-color: #fbbf24;
+    }
+
+    .card-back.wrong-style {
+      background: #fef2f2;
+      border-color: #f87171;
+    }
+
+    .equation {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 2.8rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .answer-slot {
+      min-width: 82px;
+      height: 62px;
+      border-radius: 14px;
+      border: 3px solid var(--primary);
+      background: #eef2ff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      padding: 0 10px;
+      font-size: 2.5rem;
+    }
+
+    .answer-slot.empty::after {
+      content: "?";
+      color: #a5b4fc;
+    }
+
+    .back-status {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .timeout-style .back-status { color: var(--amber); }
+    .wrong-style .back-status { color: var(--red); }
+
+    .back-equation {
+      font-size: 2.7rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .back-hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* 3 коробочки */
+    .boxes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .box {
+      border-radius: 18px;
+      padding: 12px 8px;
+      text-align: center;
+      border: 2px solid transparent;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .box.pop {
+      transform: scale(1.1);
+    }
+
+    .box-left {
+      background: var(--green-bg);
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .box-middle {
+      background: var(--amber-bg);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .box-right {
+      background: var(--red-bg);
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .box-icon {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .box-count {
+      font-size: 1.7rem;
+      font-weight: 900;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .box-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    /* Цифровая клавиатура */
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .key {
+      height: 54px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: 0 3px 0 #cbd5e1;
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+    }
+
+    .key:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    .key-zero {
+      grid-column: span 2;
+    }
+
+    .key-del {
+      background: #f1f5f9;
+      color: var(--muted);
+      font-size: 1.3rem;
+    }
+
+    /* Баннер смены раунда */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Экран победы */
+    .trophy {
+      font-size: 4rem;
+      margin-bottom: 8px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 10px;
+    }
+
+    .stat-val {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .stat-name {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .keyboard-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast">Разбираем среднюю и правую коробочки!</div>
+
+  <div class="app">
+    <!-- Экран 1: Выбор цифр -->
+    <section id="startScreen" class="screen active">
+      <div class="panel">
+        <h1>Таблица умножения</h1>
+        <p class="subtitle">Выбери цифры для тренировки:</p>
+
+        <div class="digits-grid" id="digitsGrid"></div>
+
+        <div class="quick-actions">
+          <button class="link-btn" id="selectAllBtn">Выбрать все</button>
+          <button class="link-btn" id="clearAllBtn">Сбросить</button>
+        </div>
+
+        <button class="primary-btn" id="startBtn" disabled>Старт</button>
+      </div>
+    </section>
+
+    <!-- Экран 2: Тренировка -->
+    <section id="gameScreen" class="screen">
+      <div class="top-bar">
+        <button class="icon-btn" id="backBtn">← Меню</button>
+        <div class="round-badge" id="roundBadge">Осталось: 0</div>
+        <button class="icon-btn" id="soundBtn" title="Звук">🔊</button>
+      </div>
+
+      <div class="timer-wrap">
+        <div class="timer-track">
+          <div class="timer-fill" id="timerFill"></div>
+        </div>
+        <div class="timer-text" id="timerText">15.0 с</div>
+      </div>
+
+      <div class="card-stage">
+        <div class="card-mover" id="cardMover">
+          <div class="card-inner" id="cardInner">
+            <div class="card-face card-front">
+              <div class="equation">
+                <span id="eqText">6 × 7 =</span>
+                <span class="answer-slot empty" id="answerSlot"></span>
+              </div>
+            </div>
+            <div class="card-face card-back" id="cardBack">
+              <div class="back-status" id="backStatus">Правильный ответ</div>
+              <div class="back-equation" id="backEquation">6 × 7 = 42</div>
+              <div class="back-hint" id="backHint">Запомни этот пример</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="boxes">
+        <div class="box box-left" id="boxLeft">
+          <div class="box-icon">✅</div>
+          <div class="box-count" id="countLeft">0</div>
+          <div class="box-label">Верно и быстро</div>
+        </div>
+        <div class="box box-middle" id="boxMiddle">
+          <div class="box-icon">⏳</div>
+          <div class="box-count" id="countMiddle">0</div>
+          <div class="box-label">Дольше 15 сек</div>
+        </div>
+        <div class="box box-right" id="boxRight">
+          <div class="box-icon">❌</div>
+          <div class="box-count" id="countRight">0</div>
+          <div class="box-label">Ошибки</div>
+        </div>
+      </div>
+
+      <div class="numpad" id="numpad">
+        <button class="key" data-val="1">1</button>
+        <button class="key" data-val="2">2</button>
+        <button class="key" data-val="3">3</button>
+        <button class="key" data-val="4">4</button>
+        <button class="key" data-val="5">5</button>
+        <button class="key" data-val="6">6</button>
+        <button class="key" data-val="7">7</button>
+        <button class="key" data-val="8">8</button>
+        <button class="key" data-val="9">9</button>
+        <button class="key key-zero" data-val="0">0</button>
+        <button class="key key-del" data-action="del">⌫</button>
+      </div>
+
+      <div class="keyboard-note">Ответ проверяется автоматически — можно вводить с клавиатуры</div>
+    </section>
+
+    <!-- Экран 3: Победа -->
+    <section id="victoryScreen" class="screen">
+      <div class="panel">
+        <div class="trophy">🏆</div>
+        <h1>Победа!</h1>
+        <p class="subtitle">Средняя и правая коробочки полностью пусты — все примеры выучены!</p>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-val" id="statTotal">0</div>
+            <div class="stat-name">Примеров пройдено</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="statFirstTry">0</div>
+            <div class="stat-name">С первого раза</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="statTime">0:00</div>
+            <div class="stat-name">Время тренировки</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="statRounds">1</div>
+            <div class="stat-name">Раундов</div>
+          </div>
+        </div>
+
+        <button class="primary-btn" id="replayBtn">Ещё раз с этими цифрами</button>
+        <button class="secondary-btn" id="changeDigitsBtn">Выбрать другие цифры</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TIME_LIMIT_MS = 15000;
+    const REVEAL_DELAY_MS = 3500;
+    const AUTO_CHECK_DELAY_MS = 140;
+    const FLY_DURATION_MS = 480;
+
+    // Состояние приложения
+    const selectedDigits = new Set();
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    let mainQueue = [];      // Первичный раунд
+    let reviewQueue = [];    // Очередь разбора из средней и правой коробочек
+    let leftBox = [];        // Верно и быстро (не повторяем)
+    let middleBox = [];      // Дольше 15 секунд
+    let rightBox = [];       // Ошибки
+
+    let currentCard = null;
+    let currentInput = "";
+    let isTransitioning = false;
+    let timerRaf = null;
+    let questionStartTime = 0;
+    let gameStartTime = 0;
+    let roundNumber = 1;
+    let totalCardsCount = 0;
+    let firstTryCorrect = 0;
+    let activeCheckTimeout = null;
+    let activeRevealTimeout = null;
+    let activeFlyTimeout = null;
+
+    // Элементы DOM
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const victoryScreen = document.getElementById("victoryScreen");
+    const digitsGrid = document.getElementById("digitsGrid");
+    const startBtn = document.getElementById("startBtn");
+    const roundBadge = document.getElementById("roundBadge");
+    const soundBtn = document.getElementById("soundBtn");
+    const timerFill = document.getElementById("timerFill");
+    const timerText = document.getElementById("timerText");
+
+    const cardMover = document.getElementById("cardMover");
+    const cardInner = document.getElementById("cardInner");
+    const cardBack = document.getElementById("cardBack");
+    const eqText = document.getElementById("eqText");
+    const answerSlot = document.getElementById("answerSlot");
+    const backStatus = document.getElementById("backStatus");
+    const backEquation = document.getElementById("backEquation");
+    const backHint = document.getElementById("backHint");
+
+    const boxLeft = document.getElementById("boxLeft");
+    const boxMiddle = document.getElementById("boxMiddle");
+    const boxRight = document.getElementById("boxRight");
+    const countLeft = document.getElementById("countLeft");
+    const countMiddle = document.getElementById("countMiddle");
+    const countRight = document.getElementById("countRight");
+    const toast = document.getElementById("toast");
+
+    // Инициализация кнопок выбора цифр (2..9)
+    for (let d = 2; d <= 9; d++) {
+      const btn = document.createElement("button");
+      btn.className = "digit-btn";
+      btn.textContent = d;
+      btn.dataset.digit = d;
+      btn.addEventListener("click", () => {
+        if (selectedDigits.has(d)) {
+          selectedDigits.delete(d);
+          btn.classList.remove("selected");
+        } else {
+          selectedDigits.add(d);
+          btn.classList.add("selected");
+        }
+        startBtn.disabled = selectedDigits.size === 0;
+      });
+      digitsGrid.appendChild(btn);
+    }
+
+    document.getElementById("selectAllBtn").addEventListener("click", () => {
+      document.querySelectorAll(".digit-btn").forEach(btn => {
+        selectedDigits.add(Number(btn.dataset.digit));
+        btn.classList.add("selected");
+      });
+      startBtn.disabled = false;
+    });
+
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      selectedDigits.clear();
+      document.querySelectorAll(".digit-btn").forEach(btn => btn.classList.remove("selected"));
+      startBtn.disabled = true;
+    });
+
+    startBtn.addEventListener("click", startGame);
+    document.getElementById("replayBtn").addEventListener("click", startGame);
+    document.getElementById("changeDigitsBtn").addEventListener("click", () => showScreen(startScreen));
+    document.getElementById("backBtn").addEventListener("click", () => {
+      stopAllTimers();
+      showScreen(startScreen);
+    });
+
+    soundBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
+    });
+
+    // Звуковые эффекты (Web Audio API, без внешних файлов)
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+
+        if (type === "correct") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.12);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === "wrong" || type === "timeout") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(type === "wrong" ? 240 : 320, now);
+          osc.frequency.exponentialRampToValueAtTime(150, now + 0.22);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === "victory") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.11);
+            gain.gain.setValueAtTime(0.13, now + i * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.35);
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start(now + i * 0.11);
+            osc.stop(now + i * 0.11 + 0.35);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function showScreen(screen) {
+      [startScreen, gameScreen, victoryScreen].forEach(s => s.classList.remove("active"));
+      screen.classList.add("active");
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function stopAllTimers() {
+      if (timerRaf) cancelAnimationFrame(timerRaf);
+      if (activeCheckTimeout) clearTimeout(activeCheckTimeout);
+      if (activeRevealTimeout) clearTimeout(activeRevealTimeout);
+      if (activeFlyTimeout) clearTimeout(activeFlyTimeout);
+      timerRaf = null;
+      activeCheckTimeout = null;
+      activeRevealTimeout = null;
+      activeFlyTimeout = null;
+    }
+
+    function generateDeck() {
+      const uniqueMap = new Map();
+      for (const a of selectedDigits) {
+        for (let b = 2; b <= 9; b++) {
+          const key = `${Math.min(a, b)}x${Math.max(a, b)}`;
+          if (!uniqueMap.has(key)) {
+            const swap = Math.random() < 0.5;
+            uniqueMap.set(key, {
+              a: swap ? b : a,
+              b: swap ? a : b,
+              answer: a * b,
+              attempts: 0
+            });
+          }
+        }
+      }
+      return shuffle(Array.from(uniqueMap.values()));
+    }
+
+    function startGame() {
+      stopAllTimers();
+      mainQueue = generateDeck();
+      reviewQueue = [];
+      leftBox = [];
+      middleBox = [];
+      rightBox = [];
+
+      totalCardsCount = mainQueue.length;
+      firstTryCorrect = 0;
+      roundNumber = 1;
+      gameStartTime = Date.now();
+      isTransitioning = false;
+
+      updateBoxesUI();
+      showScreen(gameScreen);
+      nextCard();
+    }
+
+    function updateBoxesUI() {
+      countLeft.textContent = leftBox.length;
+      countMiddle.textContent = middleBox.length;
+      countRight.textContent = rightBox.length;
+    }
+
+    function popBox(el) {
+      el.classList.remove("pop");
+      void el.offsetWidth;
+      el.classList.add("pop");
+      setTimeout(() => el.classList.remove("pop"), 220);
+    }
+
+    function nextCard() {
+      stopAllTimers();
+      isTransitioning = false;
+      currentInput = "";
+
+      // Сброс позиции и переворота карточки
+      cardMover.style.transition = "none";
+      cardMover.style.transform = "translate(0, 0) scale(1)";
+      cardMover.style.opacity = "1";
+      cardInner.classList.remove("flipped");
+      cardBack.className = "card-face card-back";
+
+      // Берём карточку из основного раунда или начинаем/продолжаем разбор коробочек
+      if (mainQueue.length > 0) {
+        currentCard = mainQueue.pop();
+        roundBadge.textContent = `Раунд 1 • Осталось: ${mainQueue.length + 1}`;
+      } else {
+        if (reviewQueue.length === 0) {
+          if (middleBox.length === 0 && rightBox.length === 0) {
+            finishGame();
+            return;
+          }
+          roundNumber++;
+          reviewQueue = shuffle([
+            ...middleBox.map(card => ({ card, from: "middle" })),
+            ...rightBox.map(card => ({ card, from: "right" }))
+          ]);
+          showToast("Разбираем среднюю и правую коробочки!");
+        }
+
+        const item = reviewQueue.pop();
+        currentCard = item.card;
+
+        if (item.from === "middle") {
+          const idx = middleBox.indexOf(currentCard);
+          if (idx !== -1) middleBox.splice(idx, 1);
+        } else if (item.from === "right") {
+          const idx = rightBox.indexOf(currentCard);
+          if (idx !== -1) rightBox.splice(idx, 1);
+        }
+        updateBoxesUI();
+        roundBadge.textContent = `Разбор (раунд ${roundNumber}) • Осталось: ${reviewQueue.length + 1}`;
+      }
+
+      if (currentCard.attempts > 0 && Math.random() < 0.5) {
+        [currentCard.a, currentCard.b] = [currentCard.b, currentCard.a];
+      }
+
+      eqText.textContent = `${currentCard.a} × ${currentCard.b} =`;
+      renderInput();
+      startTimer();
+    }
+
+    function renderInput() {
+      if (currentInput === "") {
+        answerSlot.textContent = "";
+        answerSlot.classList.add("empty");
+      } else {
+        answerSlot.textContent = currentInput;
+        answerSlot.classList.remove("empty");
+      }
+    }
+
+    function startTimer() {
+      questionStartTime = performance.now();
+      timerFill.style.width = "100%";
+      timerFill.style.backgroundColor = "var(--green)";
+      timerText.textContent = "15.0 с";
+
+      function tick(now) {
+        const elapsed = now - questionStartTime;
+        const remaining = Math.max(0, TIME_LIMIT_MS - elapsed);
+        const pct = (remaining / TIME_LIMIT_MS) * 100;
+
+        timerFill.style.width = pct + "%";
+        timerText.textContent = (remaining / 1000).toFixed(1) + " с";
+
+        if (pct > 50) {
+          timerFill.style.backgroundColor = "var(--green)";
+        } else if (pct > 25) {
+          timerFill.style.backgroundColor = "var(--amber)";
+        } else {
+          timerFill.style.backgroundColor = "var(--red)";
+        }
+
+        if (remaining <= 0) {
+          handleTimeout();
+          return;
+        }
+        timerRaf = requestAnimationFrame(tick);
+      }
+
+      timerRaf = requestAnimationFrame(tick);
+    }
+
+    function handleDigit(val) {
+      if (isTransitioning) return;
+      const expectedLen = String(currentCard.answer).length;
+      if (currentInput.length >= expectedLen) return;
+
+      currentInput += val;
+      renderInput();
+
+      // Автопроверка, как только введено нужное количество цифр
+      if (currentInput.length === expectedLen) {
+        isTransitioning = true;
+        stopAllTimers();
+        activeCheckTimeout = setTimeout(evaluateAnswer, AUTO_CHECK_DELAY_MS);
+      }
+    }
+
+    function handleDelete() {
+      if (isTransitioning) return;
+      currentInput = currentInput.slice(0, -1);
+      renderInput();
+    }
+
+    function evaluateAnswer() {
+      currentCard.attempts++;
+      const userAns = Number(currentInput);
+
+      if (userAns === currentCard.answer) {
+        if (currentCard.attempts === 1) firstTryCorrect++;
+        playTone("correct");
+        flyCardToBox("left", () => {
+          leftBox.push(currentCard);
+          updateBoxesUI();
+          popBox(boxLeft);
+          nextCard();
+        });
+      } else {
+        playTone("wrong");
+        flipAndFly("right", "Ошибка!", `Ты ввёл ${userAns}, запомни правильный ответ`);
+      }
+    }
+
+    function handleTimeout() {
+      if (isTransitioning) return;
+      stopAllTimers();
+      isTransitioning = true;
+      currentCard.attempts++;
+      playTone("timeout");
+      flipAndFly("middle", "Время вышло!", "Постарайся в следующий раз быстрее");
+    }
+
+    function flipAndFly(target, statusText, hintText) {
+      cardBack.classList.add(target === "middle" ? "timeout-style" : "wrong-style");
+      backStatus.textContent = statusText;
+      backEquation.textContent = `${currentCard.a} × ${currentCard.b} = ${currentCard.answer}`;
+      backHint.textContent = hintText;
+
+      cardInner.classList.add("flipped");
+
+      activeRevealTimeout = setTimeout(() => {
+        flyCardToBox(target, () => {
+          if (target === "middle") {
+            middleBox.push(currentCard);
+            updateBoxesUI();
+            popBox(boxMiddle);
+          } else {
+            rightBox.push(currentCard);
+            updateBoxesUI();
+            popBox(boxRight);
+          }
+          nextCard();
+        });
+      }, REVEAL_DELAY_MS);
+    }
+
+    function flyCardToBox(target, onDone) {
+      const targetEl = target === "left" ? boxLeft : target === "middle" ? boxMiddle : boxRight;
+      const cardRect = cardMover.getBoundingClientRect();
+      const boxRect = targetEl.getBoundingClientRect();
+
+      const dx = (boxRect.left + boxRect.width / 2) - (cardRect.left + cardRect.width / 2);
+      const dy = (boxRect.top + boxRect.height / 2) - (cardRect.top + cardRect.height / 2);
+
+      cardMover.style.transition = `transform ${FLY_DURATION_MS}ms cubic-bezier(0.4, 0, 0.2, 1), opacity ${FLY_DURATION_MS}ms ease`;
+      cardMover.style.transform = `translate(${dx}px, ${dy}px) scale(0.12)`;
+      cardMover.style.opacity = "0";
+
+      activeFlyTimeout = setTimeout(onDone, FLY_DURATION_MS);
+    }
+
+    function finishGame() {
+      stopAllTimers();
+      playTone("victory");
+      const elapsedSec = Math.round((Date.now() - gameStartTime) / 1000);
+      const mins = Math.floor(elapsedSec / 60);
+      const secs = String(elapsedSec % 60).padStart(2, "0");
+
+      document.getElementById("statTotal").textContent = totalCardsCount;
+      document.getElementById("statFirstTry").textContent = `${firstTryCorrect} из ${totalCardsCount}`;
+      document.getElementById("statTime").textContent = `${mins}:${secs}`;
+      document.getElementById("statRounds").textContent = roundNumber;
+
+      showScreen(victoryScreen);
+    }
+
+    // Обработка экранной клавиатуры
+    document.getElementById("numpad").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      if (btn.dataset.val !== undefined) handleDigit(btn.dataset.val);
+      else if (btn.dataset.action === "del") handleDelete();
+    });
+
+    // Обработка физической клавиатуры (для ПК)
+    document.addEventListener("keydown", (e) => {
+      if (!gameScreen.classList.contains("active")) return;
+      if (e.key >= "0" && e.key <= "9") {
+        handleDigit(e.key);
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        handleDelete();
+      }
+    });
+  </script>
+</body>
+</html>
